@@ -681,13 +681,12 @@ def find_unique_subsets(data_list):
 
 if __name__ == "__main__":
   # filename ='/mnt/c/Users/wajordan/Downloads/test_force_errors.h5'
-  filename ='/mnt/c/Users/Will/Downloads/force_errors.h5'
+  filename ='/mnt/c/Users/Will/Downloads/force_errors_airfoil_3.h5'
   F_dict = read_hdf5_dict(filename)
   F_key = ['Primal_forces','Corrected_reconstructed_forces']
-  cases  = [i for i in range(17,32)]
+  cases  = [71]
   vars   = ["Cx"]
-  # iters  = [[0],[i for i in range(0,201,20)]]
-  iters  = [[0],[0]]
+  iters  = [[0],[i for i in range(0,10)]]
   ndim   = 2
   markersize = 8
   fillstyle='none'
@@ -713,8 +712,9 @@ if __name__ == "__main__":
   axs[0].set_xlim(10,1000)
   axs[1].set_xlim(10,1000)
 
-  start_exp = -12
-  end_exp   = -2
+  bbox = axs[0].dataLim
+  start_exp = np.floor(np.log10(bbox.ymin))
+  end_exp   = np.ceil(np.log10(bbox.ymax))
   start_order = 0
   end_order   = 6
   ylimits = 10.**np.array([start_exp,end_exp])

@@ -399,7 +399,8 @@ def create_case_dirs( src_dir,
 
 
 def convert_dat_files(run_dir,
-                      save_backups=True,
+                      delete_original=False,
+                      save_backups=False,
                       verbose=False):
   run_dir = Path(run_dir)
   # ".dat" files that aren't formatted for tecplot
@@ -480,26 +481,30 @@ def convert_dat_files(run_dir,
   # remove all (non-excluded) .dat files
   for file_path in dat_file_list:
     file_path.unlink()   # delete the file
-  # change .dat.bak back to .dat, add to archive, and delete
+  # change .dat.bak back to .dat
   for file_path in run_dir.glob("*.dat.bak"):
     file_path.rename(file_path.with_suffix(""))
+
   bkp_file = run_dir / "dat_backup.zip"
-  if save_backups:
+  
+  if save_backups: # add dat files to archive
     with zipfile.ZipFile(bkp_file, "w", compression=zipfile.ZIP_DEFLATED) as zipf:
       for file_path in dat_file_list:
         if verbose:
           print(f"Zipping: {file_path}")
         zipf.write(file_path)
-  # delete the dat files
-  for file_path in dat_file_list:
-    if verbose:
-      print(f"Deleting: {file_path}")
-    file_path.unlink() # delete the file
+  
+  if delete_original: # delete the dat files
+    for file_path in dat_file_list:
+      if verbose:
+        print(f"Deleting: {file_path}")
+      file_path.unlink() # delete the file
 
 
 def convert_dat_files_parametric_study(run_dir,
                                        subdir_pattern1="*",
                                        subdir_pattern2='*',
+                                       delete_original=False,
                                        save_backups=True,
                                        verbose=False):
   for i, subdir in enumerate(sorted(Path(run_dir).glob(f"{subdir_pattern1}"))):
@@ -509,7 +514,10 @@ def convert_dat_files_parametric_study(run_dir,
       if subsubdir.is_dir():
         if verbose:
           print(f"{subsubdir}")
-        convert_dat_files(subsubdir,save_backups=save_backups,verbose=verbose)
+        convert_dat_files(subsubdir,
+                          delete_original=delete_original,
+                          save_backups=save_backups,
+                          verbose=verbose)
 
 
 def get_meta_data_path(executable_path):
