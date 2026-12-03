@@ -10,7 +10,117 @@ import matplotlib.ticker as ticker
 # import re
 # import h5py
 
-
+force_key = { 
+  "x"   : "Cx",
+  "y"   : "Cy",
+  "z"   : "Cz",
+  "xp"  : "Cx_p",
+  "yp"  : "Cy_p",
+  "zp"  : "Cz_p",
+  "xv"  : "Cx_v",
+  "yv"  : "Cy_v",
+  "zv"  : "Cz_v",
+  "xi0" : "Axial(imin) - (N)",
+  "xi1" : "Axial(imax) - (N)",
+  "xj0" : "Axial(jmin) - (N)",
+  "xj1" : "Axial(jmax) - (N)",
+  "xk0" : "Axial(kmin) - (N)",
+  "xk1" : "Axial(kmax) - (N)",
+  "yi0" : "Normal(imin) - (N)",
+  "yi1" : "Normal(imax) - (N)",
+  "yj0" : "Normal(jmin) - (N)",
+  "yj1" : "Normal(jmax) - (N)",
+  "yk0" : "Normal(kmin) - (N)",
+  "yk1" : "Normal(kmax) - (N)",
+  "zi0" : "Lateral(imin) - (N)",
+  "zi1" : "Lateral(imax) - (N)",
+  "zj0" : "Lateral(jmin) - (N)",
+  "zj1" : "Lateral(jmax) - (N)",
+  "zk0" : "Lateral(kmin) - (N)",
+  "zk1" : "Lateral(kmax) - (N)",
+}
+force_var_text = {
+  "Cx"   : r"$C_x$",
+  "Cy"   : r"$C_y$",
+  "Cz"   : r"$C_z$",
+  "Cx_p" : r"$C_{x_p}$",
+  "Cy_p" : r"$C_{y_p}$",
+  "Cz_p" : r"$C_{z_p}$",
+  "Cx_v" : r"$C_{x_v}$",
+  "Cy_v" : r"$C_{y_v}$",
+  "Cz_v" : r"$C_{z_v}$",
+  "Axial(imin) - (N)" : r"$C_{x_{i_{min}}}$",
+  "Axial(imax) - (N)" : r"$C_{x_{i_{max}}}$",
+  "Axial(jmin) - (N)" : r"$C_{x_{j_{min}}}$",
+  "Axial(jmax) - (N)" : r"$C_{x_{j_{max}}}$",
+  "Axial(kmin) - (N)" : r"$C_{x_{k_{min}}}$",
+  "Axial(kmax) - (N)" : r"$C_{x_{k_{max}}}$",
+  "Axial(imin) - (N)" : r"$C_{x_{i_{min}}}$",
+  "Normal(imax) - (N)" : r"$C_{y_{i_{max}}}$",
+  "Normal(jmin) - (N)" : r"$C_{y_{j_{min}}}$",
+  "Normal(jmax) - (N)" : r"$C_{y_{j_{max}}}$",
+  "Normal(kmin) - (N)" : r"$C_{y_{k_{min}}}$",
+  "Normal(kmax) - (N)" : r"$C_{y_{k_{max}}}$",
+  "Normal(imax) - (N)" : r"$C_{y_{i_{max}}}$",
+  "Lateral(imin) - (N)" : r"$C_{z_{i_{min}}}$",
+  "Lateral(imax) - (N)" : r"$C_{z_{i_{max}}}$",
+  "Lateral(jmin) - (N)" : r"$C_{z_{j_{min}}}$",
+  "Lateral(jmax) - (N)" : r"$C_{z_{j_{max}}}$",
+  "Lateral(kmin) - (N)" : r"$C_{z_{k_{min}}}$",
+  "Lateral(kmax) - (N)" : r"$C_{z_{k_{max}}}$",
+}
+force_type_info = {
+  "Primal_forces"                  : ["primal error",force_var_text],
+  "Primal_reconstructed_forces"    : ["primal error (rec.)",force_var_text],
+  "Corrected_forces"               : ["corr. error",force_var_text],
+  "Corrected_reconstructed_forces" : ["corr. error (rec.)",force_var_text],
+  "Exact_forces"                   : ["exact error",force_var_text],
+  "Exact_reconstructed_forces"     : ["exact error (rec.)",force_var_text],
+}
+prim_var_text = {
+  0 : r"$\rho$",
+  1 : r"$u$",
+  2 : r"$v$",
+  3 : r"$w$",
+  4 : r"$P$",
+  5 : r"$\tilde{\nu}$",
+}
+cons_var_text = {
+  0 : r"$\rho$",
+  1 : r"$\rho u$",
+  2 : r"$\rho v$",
+  3 : r"$\rho w$",
+  4 : r"$\rho e$",
+  5 : r"$\rho \tilde{\nu}$",
+}
+type_info = {
+  "Reconstruction_error"           : ["rec. error",prim_var_text],
+  "TE_exact"                       : ["TE (exact)",cons_var_text],
+  "TE_estimated"                   : ["TE (est.)",cons_var_text],
+  "TE_error"                       : ["TE (error)",cons_var_text],
+  "DE_primal_primitive"            : ["primal DE",prim_var_text],
+  "DE_primal_primitive_flagged"    : ["primal DE (flagged)",prim_var_text],
+  "DE_primal_conserved"            : ["primal DE",cons_var_text],
+  "DE_primal_conserved_flagged"    : ["primal DE (flagged)",cons_var_text],
+  "DE_corrected_primitive"         : ["corr. DE",prim_var_text],
+  "DE_corrected_primitive_flagged" : ["corr. DE (flagged)",prim_var_text],
+  "DE_corrected_conserved"         : ["corr. DE",cons_var_text],
+  "DE_corrected_conserved_flagged" : ["corr. DE (flagged)",cons_var_text],
+}
+norm_text = { 
+  0 : "Norm: $L_{1}$",
+  1 : "Norm: $L_{2}$",
+  2 : "Norm: $L_{\infty}$",
+}
+colors = ["#1171BE","#DD5400","#EDB120","#8516D1","#3BAA32","#2FBEEF","#D1048B"]
+markers = ['o', 's', 'd', '^', 'v', '<', '>', '1', '2', '3', '4', 'p', '*', 'h', '+', 'x']
+lines   = ['-','--','-.',':']
+cycle_dict = {
+  "color"     : colors,
+  "linestyle" : lines,
+  "marker"    : markers,
+  "null"      : [None]
+}
 def read_hdf5_dict(filename):
   import h5py
   with h5py.File(Path(filename).resolve(), 'r') as f:
@@ -89,10 +199,11 @@ def preplot_from_param_refine_F_dict( F_dict,
                                       iters=0):
   # preprocessing arguments for plotting force errors or OOA
   if F_key is None:
-    DE_key_ = ['Primal_forces']
+    F_key_ = ['Primal_forces']
   else:
     F_key_ = F_key if isinstance(F_key, list) else [F_key]
 
+  # counting
   key_ = next(iter(F_dict['Exact_forces']))
   var  = next(iter(F_dict['Exact_forces'][key_]))
   n_cases  = F_dict[F_key_[0]][key_][var].shape[0]
@@ -102,6 +213,8 @@ def preplot_from_param_refine_F_dict( F_dict,
     for key_ in F_dict[key]:
       for var in F_dict[key][key_]:
         n_iters = max( n_iters, F_dict[key][key_][var].shape[2] )
+
+  # clean up inputs
   if cases is None:
     cases_ = np.arange(n_cases)
   else:
@@ -145,36 +258,15 @@ def collect_legend_info_forces( F_key,
   #                   "var"   : "null",
   #                   "iter"  : "null",
   #                 }
-  var_text = { "Cx"   : r"$C_x$",
-               "Cy"   : r"$C_y$",
-               "Cz"   : r"$C_z$",
-               "Cx_p" : r"$C_{x_p}$",
-               "Cy_p" : r"$C_{y_p}$",
-               "Cz_p" : r"$C_{z_p}$",
-               "Cx_v" : r"$C_{x_v}$",
-               "Cy_v" : r"$C_{y_v}$",
-               "Cz_v" : r"$C_{z_v}$",
-               }
-  type_info = { "Primal_forces"                  : ["primal error",var_text],
-                "Primal_reconstructed_forces"    : ["primal error (rec.)",var_text],
-                "Corrected_forces"               : ["corr. error",var_text],
-                "Corrected_reconstructed_forces" : ["corr. error (rec.)",var_text],
-                "Exact_forces"                   : ["exact error",var_text],
-                "Exact_reconstructed_forces"     : ["exact error (rec.)",var_text],
-              }
-  colors = ["#1171BE","#DD5400","#EDB120","#8516D1","#3BAA32","#2FBEEF","#D1048B"]
-  markers = ['o', 's', 'd', '^', 'v', '<', '>', '1', '2', '3', '4', 'p', '*', 'h', '+', 'x']
-  lines   = ['-','--','-.',':']
+  # cycle_dict = { "color"     : colors,
+  #                "linestyle" : lines,
+  #                "marker"    : markers,
+  #                "null"      : [None]
+  #               }
   alphas = [ np.full_like(iter, 1.,dtype='float') for iter in iters ]
   for j,a in enumerate(alphas):
     if a.size > 2:
       alphas[j][1:-2] = 0.5
-
-  cycle_dict = { "color"     : colors,
-                 "linestyle" : lines,
-                 "marker"    : markers,
-                 "null"      : [None]
-              }
 
   # invert the mapping_dict
   # this takes a line style and outputs a the dimension it maps to
@@ -200,8 +292,8 @@ def collect_legend_info_forces( F_key,
           map_dict["iter"] = next(cyc4)
           labels.append({ "key_name"   : key,
                           "case_num"   : case_num,
-                          "type_name"  : type_info[key][0],
-                          "var_name"   : type_info[key][1][var],
+                          "type_name"  : force_type_info[key][0],
+                          "var_name"   : force_type_info[key][1][force_key[var]],
                           "iteration"  : iter,
                           "color"      : map_dict[style_dict["color"]],
                           "marker"     : map_dict[style_dict["marker"]],
@@ -212,7 +304,7 @@ def collect_legend_info_forces( F_key,
   if mapping_dict["group"] != "null":
     cyc1 = itertools.cycle(cycle_dict[mapping_dict["group"]])
     for j,key in enumerate(F_key): # group loop
-      lbls.append({type_info[key][0] : {mapping_dict["group"]:next(cyc1)} })
+      lbls.append({force_type_info[key][0] : {mapping_dict["group"]:next(cyc1)} })
   if mapping_dict["case"] != "null":
     cyc2 = itertools.cycle(cycle_dict[mapping_dict["case"]])
     for case_num in cases: # case loop
@@ -268,7 +360,7 @@ def plot_force_ERR_from_param_refine_dict(F_dict,
           cnt += 1
           if ooa:
             ax = plot_ooa_line( N, 
-                                de[var][case,levels_,iter], 
+                                de[force_key[var]][case,levels_,iter], 
                                 r=r, 
                                 ndim=ndim, 
                                 ax=ax, 
@@ -279,7 +371,7 @@ def plot_force_ERR_from_param_refine_dict(F_dict,
                                 **kwargs )
           else:
             ax = plot_error_norm_line(N, 
-                                      de[var][case,levels_,iter], 
+                                      de[force_key[var]][case,levels_,iter], 
                                       ndim=ndim, 
                                       ax=ax, 
                                       color=labels[cnt]["color"], 
@@ -325,11 +417,14 @@ def preplot_from_param_refine_DE_dict(DE_dict,
   else:
     DE_key_ = DE_key if isinstance(DE_key, list) else [DE_key]
 
+  # counting
   n_cases  = DE_dict[DE_key_[0]].shape[0]
   n_levels = DE_dict[DE_key_[0]].shape[1]
   n_iters = 1
   for key in DE_key_:
     n_iters = max( n_iters, DE_dict[key].shape[4] )
+
+  # clean up inputs
   if cases is None:
     cases_ = np.arange(n_cases)
   else:
@@ -378,50 +473,10 @@ def collect_legend_info(DE_key,
   #                   "layer" : "null",
   #                   "iter"  : "null",
   #                 }
-  prim_var_text = { 0 : r"$\rho$",
-                    1 : r"$u$",
-                    2 : r"$v$",
-                    3 : r"$w$",
-                    4 : r"$P$",
-                    5 : r"$\tilde{\nu}$",
-                    }
-  cons_var_text = { 0 : r"$\rho$",
-                    1 : r"$\rho u$",
-                    2 : r"$\rho v$",
-                    3 : r"$\rho w$",
-                    4 : r"$\rho e$",
-                    5 : r"$\rho \tilde{\nu}$",
-                  }
-  type_info = { "Reconstruction_error"           : ["rec. error",prim_var_text],
-                "TE_exact"                       : ["TE (exact)",cons_var_text],
-                "TE_estimated"                   : ["TE (est.)",cons_var_text],
-                "TE_error"                       : ["TE (error)",cons_var_text],
-                "DE_primal_primitive"            : ["primal DE",prim_var_text],
-                "DE_primal_primitive_flagged"    : ["primal DE (flagged)",prim_var_text],
-                "DE_primal_conserved"            : ["primal DE",cons_var_text],
-                "DE_primal_conserved_flagged"    : ["primal DE (flagged)",cons_var_text],
-                "DE_corrected_primitive"         : ["corr. DE",prim_var_text],
-                "DE_corrected_primitive_flagged" : ["corr. DE (flagged)",prim_var_text],
-                "DE_corrected_conserved"         : ["corr. DE",cons_var_text],
-                "DE_corrected_conserved_flagged" : ["corr. DE (flagged)",cons_var_text],
-              }
-  norm_text = { 0 : "Norm: $L_{1}$",
-                1 : "Norm: $L_{2}$",
-                2 : "Norm: $L_{\infty}$",
-              }
-  colors = ["#1171BE","#DD5400","#EDB120","#8516D1","#3BAA32","#2FBEEF","#D1048B"]
-  markers = ['o', 's', 'd', '^', 'v', '<', '>', '1', '2', '3', '4', 'p', '*', 'h', '+', 'x']
-  lines   = ['-','--','-.',':']
   alphas = [ np.full_like(iter, 1.,dtype='float') for iter in iters ]
   for j,a in enumerate(alphas):
     if a.size > 2:
       alphas[j][1:-2] = 0.5
-
-  cycle_dict = { "color"     : colors,
-                 "linestyle" : lines,
-                 "marker"    : markers,
-                 "null"      : [None]
-              }
 
   # invert the mapping_dict
   # this takes a line style and outputs a the dimension it maps to
@@ -669,8 +724,6 @@ if __name__ == "__main__":
   axs[0].set_xlim(10,1000)
   axs[1].set_xlim(10,1000)
 
-  start_exp = -11
-  end_exp   = -2
   start_order = 0
   end_order   = 7
   bbox = axs[0].dataLim
@@ -693,20 +746,31 @@ if __name__ == "__main__":
 
 
 # if __name__ == "__main__":
+#   plt.rcParams['font.size'] = 16
+#   plt.rcParams["lines.markersize"] = 10
+#   plt.rcParams['lines.markeredgewidth'] = 2.5
+#   plt.rcParams['lines.linewidth'] = 3
 #   # filename ='/mnt/c/Users/wajordan/Downloads/test_force_errors.h5'
-#   filename ='/mnt/c/Users/Will/Downloads/force_errors_airfoil_3.h5'
+#   filename ='/mnt/c/Users/Will/Downloads/force_errors_ringleb_1.h5'
 #   F_dict = read_hdf5_dict(filename)
 #   F_key = ['Primal_forces','Corrected_reconstructed_forces']
-#   cases  = [71]
-#   vars   = ["Cx"]
-#   iters  = [[0],[i for i in range(0,10)]]
+# #   # sel: MMS | Slip
+# #   #  1 :  F  |  F
+# #   #  2 :  F  |  T
+# #   #  3 :  T  |  F
+# #   #  4 :  T  |  T
+#   sel = 4
+#   cases  = list(np.array([0,4,8])+sel-1)
+#   vars   = ["xj0","yj0","xj1","yj1"]
+#   iters  = [[0],[5]]
+#   # iters  = [[0],[i for i in range(0,200)]]
 #   ndim   = 2
 #   markersize = 8
 #   fillstyle='none'
 #   mapping_dict  = { "group" : "linestyle",
 #                     "case"  : "marker",
-#                     "var"   : "null",
-#                     "iter"  : "color",
+#                     "var"   : "color",
+#                     "iter"  : "null",
 #                     }
 #   fig, axs = plt.subplots(nrows=1, ncols=2, figsize=(7.5, 5.5))
 
