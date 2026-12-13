@@ -305,6 +305,90 @@ def generate_namelist_vals(src_namelist,
 
   return namelist_vals
 
+def create_case_dirs_different_grids( src_dir, 
+                                      src_nml,
+                                      executable_name='echo',
+                                      job_name='test',
+                                      array_throttle=1.0,
+                                      base_mem_size=1,
+                                      username=None,
+                                      dir=Path.cwd(),
+                                      grid_pattern="*",
+                                      case_pattern="*",
+                                      out_file_name="task_list.txt"):
+  out_file = Path(out_file_name)
+  
+  if array_throttle > 1.0: array_throttle = 1.0
+
+  # create the file that will accumulate the case directories
+  with open(out_file, "w", encoding="utf-8") as file:
+    file.close()
+
+  # path to this specific refinement study
+  dir_path = ( Path(dir) ).resolve()
+  dir_path.mkdir(parents=True, exist_ok=True)
+
+  # copy all of the source folders 
+  # (the case directories containing .grd and .bc files)
+  shutil.copytree(src_dir, dir_path, dirs_exist_ok=True)
+    
+  directory_list = [] # all directory strings
+  str_list = []       # unique substrings
+
+  # loop over the different cases
+  # write the parameters in nml_val to a namelist
+  nml_path = Path(src_nml).resolve()
+
+  # output a json file with the namelist information as well
+  hash_namelist_file(nml_path,out_file_loc=dir_path)
+
+
+  # now copy the namelist to each subfolder
+  target_grid_directories = [x for x in dir_path.glob(grid_pattern) if x.is_dir()]
+  for grid_dir in sorted(target_grid_directories):
+    shutil.copy2(nml_path,grid_dir)
+    target_case_directories = [x for x in grid_dir.glob(case_pattern) if x.is_dir()]
+    for case_dir in sorted(target_case_directories):
+      shutil.copy2(nml_path,case_dir)
+      directory_list.append(case_dir)
+      if case_dir.name not in str_list:
+        # unique patterns (should match to the different grid sizes)
+        str_list.append(case_dir.name)
+      with open(out_file, "a", encoding="utf-8") as file:
+        file.write(f"{case_dir}\n")
+
+  # create bash script to submit all jobs
+  batchfile_all = (Path(dir) / "run_all.sh").resolve()
+  with open(batchfile_all, "w", encoding="utf-8") as run_all_file:
+    run_all_file.write(r'#!/bin/sh'+'\n')
+  # now write out separate task lists for each unique pattern
+  # We do this to have a task list for the set of all cases of a given size
+  # That way we can specify RAM allocation according to the grid size 
+  # while still using job arrays
+  for i, str_ in enumerate(str_list):
+    out_file1 = out_file.with_stem(out_file.stem + f"{i:02d}")
+    cnt = 0
+    with open(out_file1, "w", encoding="utf-8") as file:
+      for item in directory_list:
+        if str_ in str(item):
+          cnt += 1
+          file.write(f"{item}\n")
+    batchfile = (Path(dir) / f"run{i:02d}.sh").resolve()
+    # append the new script to the run_all script
+    with open(batchfile_all, "a", encoding="utf-8") as run_all_file:
+      run_all_file.write(f"echo 'running: {batchfile}'\n")
+      run_all_file.write(f"sbatch {batchfile}\n")
+    write_batch_script( batchfile,
+                        out_file1,
+                        executable_name,
+                        logname=f"log{i:02d}",
+                        job_name=job_name,
+                        mem=f"{base_mem_size*2**i:d}G",
+                        array_size=cnt,
+                        array_throttle=int(np.ceil( array_throttle * cnt)),#-(cnt//-2),
+                        user=username,
+                        )
+
 
 def create_case_dirs( src_dir, 
                       namelist_vals,
@@ -602,48 +686,35 @@ def clean_sensei(run_dir=Path.cwd(),
 
 if __name__ == "__main__":
   src_file ='/home/wajordan/tmp/sensei.nml'
-  dst      ='/home/wajordan/tmp/sensei_updated.nml'
-  dst2      ='/home/wajordan/tmp/sensei_updated2.nml'
-  dst3      ='/home/wajordan/tmp/sensei.nml.json'
   out_loc   ='/home/wajordan/tmp/tmp/'
-  # change_namelist_params( src_file, dst,
-  #                         check_boundary_characteristics=False,
-  #                         N_LAYERS =(-1,-1, 0,-1,-1, 0,),
-  #                         )
-  # with open(src_file,'r') as f:
-  #   groups = read_namelist(f.read())
-  # write_namelist(groups,dst2)
-  # print(hash_namelist_file(src_file,out_file_loc=out_loc))
-  # print(hash_namelist_file(dst2,out_file_loc=out_loc))
 
-  # write_batch_script( Path(out_loc) / 'run.sh',
-  #                     'task_list.txt',
-  #                     'executable',
-  #                       logname='log',
-  #                       job_name='test',
-  #                       account='ete_cfd',
-  #                       partition='normal_q',
-  #                       nodes=1,
-  #                       ntasks_per_node=1,
-  #                       cpus_per_task=1,
-  #                       mem='1G',
-  #                       time=144.0,
-  #                       array_size=1)
+  # namelist_vals = generate_namelist_vals( src_file, key_file='/home/wajordan/pySENSEI/key.txt',
+  #                                         CONSTANT_DENSITY_MS=('EXACT',[False,True]),
+  #                                         ENFORCE_MMS_CONSTRAINT=('RECONSTRUCTION',[False,True]),
+  #                                         ENFORCE_SLIP_WALL_CONSTRAINT=('RECONSTRUCTION',[False,True]),
+  #                                         CHECK_BOUNDARY_CHARACTERISTICS=('DE_ESTIMATION',[False,True]) )
+  # # print(len(namelist_vals))
 
-  namelist_vals = generate_namelist_vals( src_file, key_file='/home/wajordan/pySENSEI/key.txt',
-                                          CONSTANT_DENSITY_MS=('EXACT',[False,True]),
-                                          ENFORCE_MMS_CONSTRAINT=('RECONSTRUCTION',[False,True]),
-                                          ENFORCE_SLIP_WALL_CONSTRAINT=('RECONSTRUCTION',[False,True]),
-                                          CHECK_BOUNDARY_CHARACTERISTICS=('DE_ESTIMATION',[False,True]) )
-  # print(len(namelist_vals))
+  # create_case_dirs( '/home/wajordan/SENSEI_PRACTICE/SVF_11032026/grids/',
+  #                   namelist_vals,
+  #                   executable_name='/home/wajordan/SENSEI_DEV/HO-dev/build-release/bin/SENSEI',
+  #                   job_name='svf-param-sweep',
+  #                   base_mem_size=1,
+  #                   username='wajordan@vt.edu',
+  #                   dir=out_loc,
+  #                   base_name="case",
+  #                   folder_pattern="*",
+  #                   out_file_name=Path(out_loc) / "task_list.txt")
 
-  create_case_dirs( '/home/wajordan/SENSEI_PRACTICE/SVF_11032026/grids/',
-                    namelist_vals,
-                    executable_name='/home/wajordan/SENSEI_DEV/HO-dev/build-release/bin/SENSEI',
-                    job_name='svf-param-sweep',
-                    base_mem_size=1,
-                    username='wajordan@vt.edu',
-                    dir=out_loc,
-                    base_name="case",
-                    folder_pattern="*",
-                    out_file_name=Path(out_loc) / "task_list.txt")
+  src_dir = '/home/wajordan/python_grids/grids/'
+  create_case_dirs_different_grids( src_dir, 
+                                    src_file,
+                                    executable_name='/home/wajordan/SENSEI_DEV/HO-dev/build-release/bin/SENSEI',
+                                    job_name='grid_param_sweep',
+                                    array_throttle=1.0,
+                                    base_mem_size=1,
+                                    username='wajordan@vt.edu',
+                                    dir=out_loc,
+                                    grid_pattern="*",
+                                    case_pattern="*",
+                                    out_file_name=Path(out_loc) / "task_list.txt")
