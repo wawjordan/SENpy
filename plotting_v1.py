@@ -670,10 +670,12 @@ if __name__ == "__main__":
   plt.rcParams["lines.markersize"] = 10
   plt.rcParams['lines.markeredgewidth'] = 2.5
   plt.rcParams['lines.linewidth'] = 3
+  markersize = 8
+  fillstyle='none'
   # filename ='/mnt/c/Users/wajordan/Downloads/test.h5'
-  filename ='/mnt/c/Users/Will/Downloads/error_norms_ringleb_1.h5'
+  #   filename ='/mnt/c/Users/wajordan/Downloads/error_norms_ringleb_2.h5'
+  filename ='/mnt/c/Users/wajordan/Downloads/error_norms_parabola_curv_2.h5'
   DE_dict = read_hdf5_dict(filename)
-  DE_key = ['DE_primal_primitive','DE_corrected_primitive']
   # DE_key = ['DE_corrected_primitive']
   # cases  = [1,5,9,13]
   # cases  = [3,7,11,15]
@@ -684,27 +686,39 @@ if __name__ == "__main__":
   #  2 :  F  |  T
   #  3 :  T  |  F
   #  4 :  T  |  T
-  sel = 2
-  cases  = list(np.array([0,4])+sel-1)
-  vars   = [0]
-  norms  = [0]
-  iters  = [[0],[0,200]]
-  ndim   = 2
-  markersize = 8
-  fillstyle='none'
-  # mapping_dict  = { "group" : "color",
+#   sel = 1
+#   cases  = list(np.array([4,8])+sel-1)
+#   DE_key = ['DE_primal_primitive','DE_corrected_primitive']
+
+  # DE_key = ['TE_exact','TE_error']
+  # cases  = 2
+  # vars   = [0,1,2,4]
+  # norms  = [1]
+  # iters  = [[0],[0,1,10,20,200]]
+  # ndim   = 2
+  # mapping_dict  = { "group" : "linestyle",
   #                   "case"  : "null",
-  #                   "var"   : "null",
-  #                   "norm"  : "linestyle",
+  #                   "var"   : "marker",
+  #                   "norm"  : "null",
   #                   "layer" : "null",
-  #                   "iter"  : "marker",
-  #                 }
+  #                   "iter"  : "color",
+  #                   }
+  # DE_key = ['TE_exact','TE_error']
+  DE_key = ['DE_primal_primitive','DE_corrected_primitive']
+  # cases  = [0,1,2,3,4,5,6,7,8]
+  cases  = [0,8]
+  vars   = [1]
+  norms  = [1]
+  # iters  = [[0],[0,1,10,20,200]]
+  iters  = [[0,1,10,20,200],[0,1,10,20,200]]
+  # iters = [list(np.arange(0,201,step=10)),list(np.arange(0,201,step=10))]
+  ndim   = 2
   mapping_dict  = { "group" : "linestyle",
                     "case"  : "color",
-                    "var"   : "null",
+                    "var"   : "marker",
                     "norm"  : "null",
                     "layer" : "null",
-                    "iter"  : "marker",
+                    "iter"  : "null",
                     }
   fig, axs = plt.subplots(nrows=1, ncols=2, figsize=(7.5, 5.5))
 
@@ -724,8 +738,8 @@ if __name__ == "__main__":
   axs[0].set_xlim(10,1000)
   axs[1].set_xlim(10,1000)
 
-  start_order = 0
-  end_order   = 7
+  start_order = -1
+  end_order   = 5
   bbox = axs[0].dataLim
   start_exp = np.floor(np.log10(bbox.ymin))
   end_exp   = np.ceil(np.log10(bbox.ymax))
