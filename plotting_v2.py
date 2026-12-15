@@ -9,6 +9,7 @@ import matplotlib.ticker as ticker
 # import pdb
 # import re
 # import h5py
+import common_utils as util
 
 force_key = { 
   "x"   : "Cx",
@@ -121,29 +122,6 @@ cycle_dict = {
   "marker"    : markers,
   "null"      : [None]
 }
-
-def read_hdf5_dict(filename):
-  import h5py
-  with h5py.File(Path(filename).resolve(), 'r') as f:
-    dic = h5_to_dict(f)
-  return dic
-
-
-def h5_to_dict(h5_object):
-  import h5py
-  """
-  Recursively converts an h5py File or Group into a Python dictionary.
-  """
-  dic = {}
-  for key, item in reversed(h5_object.items()):
-    if isinstance(item, h5py.Dataset):
-      # Load dataset as a NumPy array
-      dic[key] = item[:]  # or item[:]
-    elif isinstance(item, h5py.Group):
-      # Recursively read the subgroup
-      dic[key] = h5_to_dict(item)
-  return dic
-
 
 def plot_error_vs_iter( DE_slice: np.ndarray,
                         ax=None,
@@ -548,7 +526,7 @@ if __name__ == "__main__":
   # filename ='/mnt/c/Users/wajordan/Downloads/test_force_errors.h5'
   # filename ='/mnt/c/Users/Will/Downloads/force_errors_ringleb_1.h5'
   filename ='/mnt/c/Users/Will/Downloads/force_errors_airfoil_3.h5'
-  F_dict = read_hdf5_dict(filename)
+  F_dict = util.read_hdf5_dict(filename)
   F_key = ['Primal_forces','Corrected_reconstructed_forces']
 #   # sel: MMS | Slip
 #   #  1 :  F  |  F
@@ -600,7 +578,7 @@ if __name__ == "__main__":
 #   # filename ='/mnt/c/Users/Will/Downloads/error_norms_ringleb_1.h5'
 #   # filename ='/mnt/c/Users/Will/Downloads/error_norms_airfoil.h5'
 #   filename ='/mnt/c/Users/Will/Downloads/error_norms.h5'
-#   DE_dict = read_hdf5_dict(filename)
+#   DE_dict = util.read_hdf5_dict(filename)
 #   DE_key = ['DE_corrected_primitive']
 #   # DE_key = ['DE_corrected_primitive']
 #   # cases  = [1,5,9,13]
