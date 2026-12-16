@@ -1,0 +1,24 @@
+# Figure size and crispness for slides
+figure.figsize: 6, 5
+figure.dpi: 200
+savefig.dpi: 200
+savefig.bbox: tight
+
+# Larger text so labels stay readable across a room
+font.size: 16
+axes.titlesize: 24
+axes.titleweight: bold
+axes.labelsize: 20
+xtick.labelsize: 16
+ytick.labelsize: 16
+legend.fontsize: 15
+
+# Bolder lines and markers
+lines.linewidth: 3
+lines.markersize: 10
+
+# Cleaner axes and subtle grid
+#axes.spines.top: False
+#axes.spines.right: False
+axes.grid: True
+grid.alpha: 0.25

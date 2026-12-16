@@ -124,7 +124,6 @@ class line_styler:
 def matches(values, pattern):
   return pattern is not None and all(values.get(k) == v for k, v in pattern.items())
 
-
 def plot_lines(ax, cases, styler, xkey="x", ykey="y", highlight=None):
   """cases: [{'values': {param: value, ...}, 'x': array, 'y': array}, ...].
   Lines matching `highlight` (a subset dict, e.g. {'variable': 'rho'}) are
