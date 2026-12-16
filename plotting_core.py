@@ -35,11 +35,12 @@ class data_channel:
   parameter : any
   property  : any
   mapping   : dict
-  def __init__(self, parameter, property, mapping):
+  def __init__(self, parameter, property, mapping, title=None):
     self.parameter = parameter
     self.property  = tuple(property) if isinstance(property, (list, tuple)) else property
     self.mapping   = mapping
-
+    if title is None: title = parameter
+    self.title = title
 
 class line_styler:
   """line_styler class
@@ -113,7 +114,7 @@ class line_styler:
     from matplotlib.legend_handler import HandlerTuple
     ch = next(c for c in self.channels if c.parameter == parameter)
     leg = ax.legend(handles=self.channel_handles(ch),
-                    title=ch.parameter,
+                    title=ch.title,
                     loc=loc,
                     framealpha=0.9,
                     **kw)
@@ -133,6 +134,9 @@ def plot_lines(ax, cases, styler, xkey="x", ykey="y", highlight=None):
     emph = matches(c["values"], highlight) if highlight else None
     st = styler(c["values"], emphasis=emph)
     ax.plot(c[xkey], c[ykey], zorder=6 if emph else 2, **st)
+
+# def make_cases(case_dict,x,y_array):
+#   case_values = [case_dict.keys()
 
 if __name__ == "__main__":
   from itertools import product

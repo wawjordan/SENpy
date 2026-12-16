@@ -112,14 +112,23 @@ norm_text = {
 }
 
 def get_error_subset( DE_dict,
-                      keys=None,
-                      cases=None,
-                      levels=None,
-                      vars=None,
-                      norms=None,
-                      iters=None,
-                      layers=None,):
-  if keys is None:
+                      keys=[],
+                      cases=[],
+                      levels=[],
+                      vars=[],
+                      norms=[],
+                      iters=[],
+                      layers=[],):
+
+  if not isinstance(keys,(list,tuple)):   keys   = [keys]
+  if not isinstance(cases,(list,tuple)):  cases  = [cases]
+  if not isinstance(levels,(list,tuple)): levels = [levels]
+  if not isinstance(vars,(list,tuple)):   vars   = [vars]
+  if not isinstance(norms,(list,tuple)):  norms  = [norms]
+  if not isinstance(iters,(list,tuple)):  iters  = [iters]
+  if not isinstance(layers,(list,tuple)): layers = [layers]
+  
+  if len(keys)==0:
     keys = [key for key in type_info]
   if not isinstance(keys,(list,tuple)):
     keys = [keys]
@@ -135,27 +144,27 @@ def get_error_subset( DE_dict,
   full = np.stack(padded_arrays,axis=0)
 
   keys = np.arange(np.size(full,axis=0))
-  if cases  is None:
+  if len(cases)==0:
     cases  = np.arange(np.size(full,axis=1))
   else:
     cases = np.asarray(cases).reshape(-1)
-  if levels is None:
+  if len(levels)==0:
     levels = np.arange(np.size(full,axis=2))
   else:
     levels = np.asarray(levels).reshape(-1)
-  if vars   is None:
+  if len(vars)==0:
     vars   = np.arange(np.size(full,axis=3))
   else:
     vars = np.asarray(vars).reshape(-1)
-  if norms  is None:
+  if len(norms)==0:
     norms  = np.arange(np.size(full,axis=4))
   else:
     norms = np.asarray(norms).reshape(-1)
-  if iters  is None:
+  if len(iters)==0:
     iters  = np.arange(np.size(full,axis=5))
   else:
     iters = np.asarray(iters).reshape(-1)
-  if layers is None:
+  if len(layers)==0:
     layers = np.arange(1)
   else:
     layers = np.asarray(layers).reshape(-1)
@@ -169,9 +178,11 @@ if __name__ == "__main__":
   filename ='/mnt/c/Users/Will/Downloads/error_norms_parabola_curv.h5'
   DE_dict = util.read_hdf5_dict(filename)
   # plt.style.use('interactive.mplstyle')
-  DE = get_error_subset( DE_dict, cases=0, keys='DE_corrected_primitive')
-  VARS, NORMS, ITERS = ["rho", "u", "v", "p"], ["L1", "L2", "Linf"], [0,1]
-
+  DE = get_error_subset( DE_dict, cases=0, keys='DE_corrected_primitive',layers=[])
+  # VARS, NORMS, ITERS = ["rho", "u", "v", "p"], ["L1", "L2", "Linf"], [0,1]
+  VARS  = ["rho", "u", "v", "p"]
+  NORMS = ["L2"]
+  ITERS = [0,1]
   vm = {"rho":0,
         "u":1,
         "v":2,
@@ -184,11 +195,13 @@ if __name__ == "__main__":
   
   channels.append( data_channel("variable",
                                   ["marker",'color'],
-                                  dict( zip(VARS,zip(markers,plt.cm.tab10.colors))) ))
+                                  dict( zip(VARS,zip(markers,plt.cm.tab10.colors))),
+                                  title="" ))
   channels.append( data_channel("iter",
                                 "linestyle",
                                 {0: "-",
-                                 1: (0, (5, 2)),}) )
+                                 1: (0, (5, 2)),},
+                                title="iteration",) )
   # channels.append( data_channel("variable",
   #                               "color",
   #                               dict( zip(VARS,plt.cm.tab10.colors)) ))
@@ -205,13 +218,13 @@ if __name__ == "__main__":
   base_args = dict( linewidth=2,
                     markersize=8,
                     markevery=1, )
-  highlight = dict( linewidth=3,
+  highlight_args = dict( linewidth=3,
                     markersize=15, )
-  mute      = {} #dict( alpha=0.5 )
+  muted_args     = {} #dict( alpha=0.5 )
   styler = line_styler( channels=channels,
                         base_args=base_args,
-                        highlight_args=highlight,
-                        muted_args=mute,
+                        highlight_args=highlight_args,
+                        muted_args=muted_args,
                       )
 
   h = np.sqrt(DE_dict["N1"])
