@@ -6,7 +6,7 @@ import matplotlib.ticker as ticker
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import common_utils as util
-from plotting_core import data_channel, line_styler, plot_lines, lines, markers
+from plotting_core import data_channel, line_styler, plot_lines, lines, markers, default_colors
 
 force_key = { 
   "x"   : "Cx",
@@ -111,6 +111,19 @@ norm_text = {
   2 : "Norm: $L_{\infty}$",
 }
 
+var_map = {
+  "rho":0,
+  "u"  :1,
+  "v"  :2,
+  "w"  :3,
+  "p"  :4,
+}
+norm_map = {
+  "L1"  :0,
+  "L2"  :1,
+  "Linf":2,
+}
+
 def get_error_subset( DE_dict,
                       keys=[],
                       cases=[],
@@ -133,8 +146,9 @@ def get_error_subset( DE_dict,
   if not isinstance(keys,(list,tuple)):
     keys = [keys]
 
-  arrays = [DE_dict[key] for key in keys]
+  arrays = [DE_dict[key] for key in type_info]
   max_shape = np.max([arr.shape for arr in arrays], axis=0)
+  arrays = [DE_dict[key] for key in keys]
   # loop through and find anything that needs to be padded
   padded_arrays = []
   for arr in arrays:
@@ -172,79 +186,129 @@ def get_error_subset( DE_dict,
   grid = np.ix_(keys,cases,levels,vars,norms,iters,layers)
   out = full[grid]
   return out
+
+def calc_OOA( DE_slice, r=2):
+  DE = DE_slice.flatten()
+  OOA = np.full_like(DE, np.nan)
+  with np.errstate(invalid='ignore', divide='ignore'): # suppress NaN warnings for this calc
+    for i in range(1, len(DE)):
+      OOA[i] = np.log( DE[i-1] / DE[i] ) / np.log(r)
+      OOA[i] = np.nan_to_num( OOA[i], nan=np.nan, posinf=np.nan, neginf=np.nan)
+  return OOA
+
 if __name__ == "__main__":
   plt.style.use('matlab.mplstyle')
-
+  # plt.style.use('interactive.mplstyle')
   filename ='/mnt/c/Users/Will/Downloads/error_norms_parabola_curv.h5'
   DE_dict = util.read_hdf5_dict(filename)
-  # plt.style.use('interactive.mplstyle')
-  DE = get_error_subset( DE_dict, cases=0, keys='DE_corrected_primitive',layers=[])
-  # VARS, NORMS, ITERS = ["rho", "u", "v", "p"], ["L1", "L2", "Linf"], [0,1]
-  VARS  = ["rho", "u", "v", "p"]
+  KEYS  = ["DE_corrected_primitive"]
+  CASES = [0,2,4,6,8]
+  # VARS  = ["rho", "u", "v", "p"]
+  VARS  = ["u"]
   NORMS = ["L2"]
-  ITERS = [0,1]
-  vm = {"rho":0,
-        "u":1,
-        "v":2,
-        "p":4}
-  nm = {"L1":0,
-        "L2":1,
-        "Linf":2}
+  ITERS = [0,20]
+  LAYERS = [0]
   
+  DE = get_error_subset(DE_dict,
+                        keys=KEYS,
+                        cases=CASES,
+                        vars=[var_map[v] for v in VARS],
+                        norms=[norm_map[n] for n in NORMS],
+                        iters=ITERS,
+                        layers=LAYERS,)
+  km = {k:i for i,k in enumerate(KEYS)}
+  cm = {c:i for i,c in enumerate(CASES)}
+  vm = {v:i for i,v in enumerate(VARS)}
+  nm = {n:i for i,n in enumerate(NORMS)}
+  im = {iter:i for i,iter in enumerate(ITERS)}
+  lm = {layer:l for l,layer in enumerate(LAYERS)}
+  h = np.sqrt(DE_dict["N1"])
+  cases_ERR = [{"values": {"type":     k,
+                           "case":     c,
+                           "variable": v,
+                           "norm":     n,
+                           "iter":     i,
+                           "layer":    l,},
+                "x": h,
+                "y": DE[km[k],cm[c],:,vm[v],nm[n],im[i],lm[l]]}
+            for k, c, v, n, i, l in product( KEYS, CASES, VARS, NORMS, ITERS, LAYERS)]
+
+  cases_OOA = [{"values": {"type":     k,
+                           "case":     c,
+                           "variable": v,
+                           "norm":     n,
+                           "iter":     i,
+                           "layer":    l,},
+                "x": h,
+                "y": calc_OOA( DE[km[k],cm[c],:,vm[v],nm[n],im[i],lm[l]] )}
+              for k, c, v, n, i, l in product( KEYS, CASES, VARS, NORMS, ITERS, LAYERS)]
+
   channels = []
   
-  channels.append( data_channel("variable",
-                                  ["marker",'color'],
-                                  dict( zip(VARS,zip(markers,plt.cm.tab10.colors))),
-                                  title="" ))
-  channels.append( data_channel("iter",
-                                "linestyle",
-                                {0: "-",
-                                 1: (0, (5, 2)),},
-                                title="iteration",) )
   # channels.append( data_channel("variable",
-  #                               "color",
-  #                               dict( zip(VARS,plt.cm.tab10.colors)) ))
-  # channels.append( data_channel("norm",
-  #                               "linestyle",
-  #                               {"L1": "-",
-  #                                "L2": (0, (5, 2)),
-  #                                "Linf": (0, (1, 1))}) )
-  # channels.append( data_channel("iter",
-  #                               "marker",
-  #                               {0: 's',
-  #                                200: 'o'}))
+  #                                 ["marker",'color'],
+  #                                 dict( zip(VARS,zip(markers,default_colors))),
+  #                                 title="" ))
+  channels.append( data_channel("case",
+                                "marker",
+                                dict( zip(CASES,markers)),
+                                title="" ))
+  channels.append( data_channel("variable",
+                                    "color",
+                                    dict( zip(VARS,default_colors)),
+                                    title="" ))
+  channels.append( data_channel("iter",
+                                  "linestyle",
+                                  dict( zip(ITERS,lines.values()) ),
+                                  title="iteration",) )
 
   base_args = dict( linewidth=2,
                     markersize=8,
                     markevery=1, )
   highlight_args = dict( linewidth=3,
                     markersize=15, )
-  muted_args     = {} #dict( alpha=0.5 )
+  muted_args     = dict( alpha=0.5 )
   styler = line_styler( channels=channels,
                         base_args=base_args,
                         highlight_args=highlight_args,
                         muted_args=muted_args,
                       )
 
-  h = np.sqrt(DE_dict["N1"])
-  error = np.squeeze( DE[-1,:,:,:,:,:,0] )
-
-  cases = [{"values": {"variable": v, "norm": n, "iter": i},
-            "x": h,
-            "y": error[:, vm[v], nm[n], i]}
-          for v, n, i in product(VARS, NORMS, ITERS)]
+  highlight_case = {} #{"variable": "rho", "norm": "L2", "iter": 200}
 
   
-  fig, ax = plt.subplots(figsize=(8, 6))
-  plot_lines(ax, cases, styler, highlight={"variable": "rho", "norm": "L2", "iter": 200})
-  ax.set(xscale="log", yscale="log", xlabel="$(N_{cells})^{1/2}$", ylabel="Error Norm")
-  ax.set_xlim(10,1000)
-  leg = styler.add_channel_legend(ax, "variable", "lower left")
-  [x0,y0,width,height] = leg.get_window_extent().transformed(ax.transAxes.inverted()).bounds
-  # leg = styler.add_channel_legend(ax, "norm",     "lower left",bbox_to_anchor=(x0+width,y0))
-  # [x0,y0,width,height] = leg.get_window_extent().transformed(ax.transAxes.inverted()).bounds
-  leg = styler.add_channel_legend(ax, "iter",       "lower left", bbox_to_anchor=(x0+width,y0))
+  fig, axs = plt.subplots(nrows=1, ncols=2, figsize=(7.5, 5.5))
+  start_order = -1
+  end_order   = 5
+  
+  plot_lines(axs[0], cases_ERR, styler, highlight=highlight_case)
+  axs[0].set(xscale="log", yscale="log", xlabel="$(N_{cells})^{1/2}$", ylabel="Error Norm")
+  bbox = axs[0].dataLim
+  start_exp = np.floor(np.log10(bbox.ymin))
+  end_exp   = np.ceil(np.log10(bbox.ymax))
+  ylimits = 10.**np.array([start_exp,end_exp])
+  axs[0].set_ylim(ylimits)
+  axs[0].set_xlim(10,1000)
+  axs[0].minorticks_on()
+  axs[0].grid(True,which='both')
+  axs[0].yaxis.set_minor_formatter(ticker.NullFormatter())
+  axs[0].yaxis.set_minor_locator(ticker.LogLocator(base=10.0, subs=np.linspace(0.,1.,11), numticks=1000))
+  axs[0].yaxis.set_major_locator(ticker.LogLocator(base=10.0, subs=(1.,), numticks=1000))
+
+  plot_lines(axs[1], cases_OOA, styler, highlight=highlight_case)
+  axs[1].set(xscale="log", yscale="linear", xlabel="$(N_{cells})^{1/2}$", ylabel="Observed Order of Accuracy")
+  axs[1].set_ylim(start_order,end_order)
+  axs[1].set_xlim(10,1000)
+  axs[1].minorticks_on()
+  axs[1].grid(True,which='both')
+  axs[1].yaxis.set_minor_formatter(ticker.NullFormatter())
+  axs[1].set_yticks(np.linspace(start_order,end_order,2*(end_order-start_order)+1), minor=True)
+
+  leg = styler.add_channel_legend(axs[0], "case", "lower left")
+  [x0,y0,width,height] = leg.get_window_extent().transformed(axs[0].transAxes.inverted()).bounds
+  leg = styler.add_channel_legend(axs[0], "variable", "lower left",bbox_to_anchor=(x0+width,y0))
+  [x0,y0,width,height] = leg.get_window_extent().transformed(axs[0].transAxes.inverted()).bounds
+  leg = styler.add_channel_legend(axs[0], "iter",       "lower left", bbox_to_anchor=(x0+width,y0))  
   
   
   plt.show(block=False)

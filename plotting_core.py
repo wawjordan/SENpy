@@ -10,21 +10,26 @@ from matplotlib.lines import Line2D
 import common_utils as util
 
 lines = {
+  "solid"            : "solid",
+  "dashed"           : "dashed",
+  "dotted"           : "dotted",
+  "dashdot"          : "dashdot",
+  "long_dash"        : (5, (10, 3)),
+  "dense_dot"        : (0, (1, 1)),
+  "dashdotdot"       : (0, (3, 5, 1, 5, 1, 5)),
+  "loose_dashdotdot" : (0, (3, 10, 1, 10, 1, 10)),
+  "dash"             : (0, (5, 5)),
   "loose_dot"        : (0, (1, 10)),
   "dot"              : (0, (1, 5)),
-  "dense_dot"        : (0, (1, 1)),
-  "long_dash"        : (5, (10, 3)),
   "loose_dash"       : (0, (5, 10)),
-  "dash"             : (0, (5, 5)),
   "dense_dash"       : (0, (5, 1)),
   "loose_dashdot"    : (0, (3, 10, 1, 10)),
   "dashdot"          : (0, (3, 5, 1, 5)),
   "dense_dashdot"    : (0, (3, 1, 1, 1)),
-  "dashdotdot"       : (0, (3, 5, 1, 5, 1, 5)),
-  "loose_dashdotdot" : (0, (3, 10, 1, 10, 1, 10)),
   "dense_dashdotdot" : (0, (3, 1, 1, 1, 1, 1)),
 }
 markers = ['o', 's', 'd', '^', 'v', '<', '>', '1', '2', '3', '4', 'p', '*', 'h', '+', 'x']
+default_colors = plt.cm.tab10.colors
 
 class data_channel:
   """channel class

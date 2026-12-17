@@ -653,7 +653,7 @@ if __name__ == "__main__":
   fillstyle='none'
   # filename ='/mnt/c/Users/wajordan/Downloads/test.h5'
   #   filename ='/mnt/c/Users/wajordan/Downloads/error_norms_ringleb_2.h5'
-  filename ='/mnt/c/Users/Will/Downloads/error_norms_parabola_curv_2.h5'
+  filename ='/mnt/c/Users/Will/Downloads/error_norms_parabola_curv.h5'
   DE_dict = util.read_hdf5_dict(filename)
   # DE_key = ['DE_corrected_primitive']
   # cases  = [1,5,9,13]
